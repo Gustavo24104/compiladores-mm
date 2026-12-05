@@ -1,1 +1,1 @@
-linha 3: condição de 'if' deve ser bool, mas é int
+Erro do verificador de tipos na linha 3! condição de 'if' deve ser bool, mas é int

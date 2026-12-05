@@ -1,0 +1,7 @@
+void main() {
+  int a = 1;
+  int b = a +* 2;
+  string s = a;
+  int d = x + 1;
+  int c = (a + 1;
+}

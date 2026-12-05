@@ -1,1 +1,1 @@
-Erro na linha 7! i não foi declarado
+Erro de símbolo na linha 7! i não foi declarado

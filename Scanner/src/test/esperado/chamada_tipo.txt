@@ -1,1 +1,1 @@
-linha 5: argumento 1 de 'dobro': esperado int, veio string
+Erro do verificador de tipos na linha 5! argumento 1 de 'dobro': esperado int, veio string

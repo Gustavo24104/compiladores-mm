@@ -20,9 +20,22 @@ public class ParserLL1 {
     private LexScanner scanner;
     private Set<TokenType> syncPadrao = new HashSet<>();
 
+    private boolean houveErro;
+
+    public boolean houveErro() { return houveErro; }
+
+    private Token proximo() {
+        Token t = scanner.nextToken();
+        while (t == null) {
+            houveErro = true;
+            t = scanner.nextToken();
+        }
+        return t;
+    }
+
     public ParserLL1(LexScanner scanner) {
         this.scanner = scanner;
-        this.lookAhead = scanner.nextToken();
+        this.lookAhead = proximo();
         syncPadrao.add(TokenType.FECHA_COLCHETE);
         syncPadrao.add(TokenType.PONTO_E_VIRGULA);
         syncPadrao.add(TokenType.FECHA_PARENTESES);
@@ -32,9 +45,10 @@ public class ParserLL1 {
     Token match(TokenType expected) {
         Token matched = lookAhead;
         if(expected == lookAhead.tokenType) {
-            lookAhead = scanner.nextToken();
+            lookAhead = proximo();
             return matched;
         } else {
+            houveErro = true;
             System.out.println("Erro durante parsing!\nEsperado: " + expected.toString() + "\nEncontrado: " +
                     lookAhead.tokenType.toString());
             sync();
@@ -43,6 +57,7 @@ public class ParserLL1 {
     }
 
     void error(String msg) {
+        houveErro = true;
         System.out.println("Erro durante parsing!\nEsperado: " + msg + "\nEncontrado: "
                 + lookAhead.tokenType.toString());
 
@@ -50,13 +65,13 @@ public class ParserLL1 {
 
     void sync(Set<TokenType> syncSet) {
         while(!syncSet.contains(lookAhead.tokenType) && lookAhead.tokenType != TokenType.EOF) {
-            lookAhead = scanner.nextToken();
+            lookAhead = proximo();
         }
     }
 
     void sync() {
         while(!syncPadrao.contains(lookAhead.tokenType) && lookAhead.tokenType != TokenType.EOF) {
-            lookAhead = scanner.nextToken();
+            lookAhead = proximo();
         }
         match(lookAhead.tokenType);
     }
@@ -771,21 +786,25 @@ void main() {
         ParserLL1 pl1 = new ParserLL1(new LexScanner(input));
 
         NoInicial root = pl1.parse$();
-//        TreePrinterVisitor tp = new TreePrinterVisitor();
-//        root.accept(tp);
-//        System.out.println(tp.getResult());
+        if (root == null) {
+            System.out.println("Compilação interrompida.");
+            return;
+        }
 
         SourcePrinterVisitor sp = new SourcePrinterVisitor();
         System.out.println(root.accept(sp));
 
         SymbolTableVisitor stv = new SymbolTableVisitor();
         root.accept(stv);
-//        System.out.println(root);
         stv.printErrors();
 
         TypeCheckerVisitor tcv = new TypeCheckerVisitor();
         root.accept(tcv);
         tcv.printMensagens();
 
+        if (pl1.houveErro() || !stv.getErros().isEmpty() || !tcv.getErros().isEmpty()) {
+            System.out.println("Compilação interrompida: o gerador de código não será executado.");
+            return;
+        }
     }
 }

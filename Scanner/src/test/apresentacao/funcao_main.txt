@@ -1,0 +1,9 @@
+@funcao simples chamada pelo main
+int soma(int x, int y) {
+  return x + y;
+}
+
+void main() {
+  int r = soma(3, 4);
+  int t = soma(r, 10);
+}

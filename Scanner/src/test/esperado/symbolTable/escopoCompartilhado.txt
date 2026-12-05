@@ -1,1 +1,1 @@
-Erro na linha 5! a já foi declarado na linha 2
+Erro de símbolo na linha 5! a já foi declarado na linha 2

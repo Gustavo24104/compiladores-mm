@@ -1,1 +1,1 @@
-Erro na linha 3! x não foi declarado
+Erro de símbolo na linha 3! x não foi declarado

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 public class TypeCheckerVisitorTest {
 
-    private static final Path RAIZ = resolverRaiz();
+    static final Path RAIZ = resolverRaiz();
 
     private static Path resolverRaiz() {
         List<Path> inicios = new java.util.ArrayList<>();
