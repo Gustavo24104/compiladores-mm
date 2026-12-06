@@ -9,8 +9,18 @@ import visitor.TypeCheckerVisitor;
 public class main {
     static void main() {
         String input = """
-        void main() {
         
+        void printDouble(int x){
+            print(doubleIt(x * 2));
+        }
+        
+        int doubleIt(int n) {
+            return n * 2;
+        }
+        
+        void main() {
+            int a = 2;
+            printDouble(a);
         }
 """;
         ParserLL1 pl1 = new ParserLL1(new LexScanner(input));

@@ -206,6 +206,9 @@ public class CodeGenVisitor implements Visitor<Void> {
         table.declare(s); // nao redeclara pq foi verificado anteriormente
 
         table.openScope();
+        int savedNext = next;
+        next = 3;
+
         // carregar parametros
         int t = node.getParams().size();
         qtdArgs = t;
@@ -220,6 +223,7 @@ public class CodeGenVisitor implements Visitor<Void> {
         // backpatching
         Label entrada = pending.containsKey(node.getId()) ? pending.get(node.getId())
                 : e.newLabel();
+
         Label pulo = e.newLabel();
         e.emitJump("JUMP", 0, pulo);
         // EMITIR ENTRADA
@@ -237,6 +241,7 @@ public class CodeGenVisitor implements Visitor<Void> {
         }
 
         e.place(pulo);
+        next = savedNext;
         table.closeScope();
 
         return null;
@@ -370,6 +375,15 @@ public class CodeGenVisitor implements Visitor<Void> {
                 if(d != null) d.accept(this);
             }
         }
+
+        Symbol mainSym = table.lookup("main");
+        if (mainSym == null) {
+            throw new RuntimeException("Funcao 'main' não declarada!");
+        }
+        Label mainLabel = new Label();
+        mainLabel.setAddress(mainSym.getOffset());
+        e.emitCall("SB", mainLabel);
+
         e.emit("HALT", 0, null, 0);
         return null;
     }
