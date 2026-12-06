@@ -7,9 +7,7 @@ import symboltable.StackSymbolTable;
 import symboltable.Symbol;
 import symboltable.SymbolTable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 public class CodeGenVisitor implements Visitor<Void> {
 
@@ -19,10 +17,13 @@ public class CodeGenVisitor implements Visitor<Void> {
     HashMap<String, Label> pending = new HashMap<>();
     int qtdArgs = 0; // pra ser usado no return, pra saber qtos args precisa tirar
     Tipo returnType = null;
+    int entryPoint = -1;
+
 
 //    public CodeGenVisitor(SymbolTable table) {
 //        this.table = table;
 //    }
+
 
     public String listing() {
         return e.listing();
@@ -131,6 +132,23 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitChamadaExp(ChamadaExp node) {
+
+        // funcoes primitivas
+        if(node.getId().getName().equals("print")) {
+            for(Exp e : node.getArgs()) {
+                e.accept(this);
+            } // teoricamente eh so 1
+            e.prim("putint");
+            e.prim("puteol");
+            return null;
+        }
+        else if(node.getId().getName().equals("read")) {
+            Symbol s = sym((NoIdentificador) node.getArgs().getFirst()); // tem q ser sempre id (checado na tabela de simbolos)
+            e.emit("LOADA", 0, reg(s), s.getOffset());
+            e.prim("getint");
+            return null;
+        }
+
         // carrega args
         for(Exp e : node.getArgs()) {
             e.accept(this);
@@ -286,6 +304,7 @@ public class CodeGenVisitor implements Visitor<Void> {
         node.getAtrib().accept(this); // "incremento" ao final
         e.place(teste);
         node.getCondicao().accept(this);
+        e.emitJump("JUMPIF", 1, corpo);
 
         table.closeScope();
 

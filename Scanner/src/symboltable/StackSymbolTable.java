@@ -1,9 +1,11 @@
 package symboltable;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Map;
+import ast.BlocoDecl;
+import ast.DeclFunc;
+import ast.ParamNo;
+import ast.Tipo;
+
+import java.util.*;
 
 public class StackSymbolTable implements SymbolTable {
 
@@ -11,7 +13,36 @@ public class StackSymbolTable implements SymbolTable {
 
     public StackSymbolTable() {
         openScope();
+        // funcoes reservadas
+
+        // funcoes reservadas.
+        Tipo tipoVoid = new Tipo(-1, -1, "void");
+        BlocoDecl placeholder = new BlocoDecl(-1, -1, null);
+
+        // print
+        ParamNo pnPrint = new ParamNo(-1, -1, "inteiro", new Tipo(-1, -1, "int"));
+        List<ParamNo> ls = new ArrayList<>();
+        ls.add(pnPrint);
+        DeclFunc dcPrint = new DeclFunc(-1, -1, tipoVoid, "print", ls,
+                placeholder);
+        Symbol print = new Symbol("print", dcPrint, level(), tipoVoid);
+        List<Tipo> tipos = new ArrayList<Tipo>();
+        tipos.add(new Tipo(-1, -1, "int"));
+        print.setParamTypes(tipos);
+        declare(print);
+
+        // read
+        ParamNo pnRead = new ParamNo(-1, -1, "var", new Tipo(-1, -1, "id"));
+        List<ParamNo> lss = new ArrayList<>();
+        lss.add(pnRead);
+        DeclFunc dcRead = new DeclFunc(-1, -1, tipoVoid, "print", lss, placeholder);
+        Symbol read =  new Symbol("read", dcRead, level(), tipoVoid);
+        tipos = new ArrayList<Tipo>();
+        tipos.add(new Tipo(-1, -1, "id"));
+        read.setParamTypes(tipos);
+        declare(read);
     }
+
 
     @Override
     public void openScope() {

@@ -789,23 +789,13 @@ public class ParserLL1 {
 //}""";
 
         String input = """
-        int a1(int a) {
-            if(a > 2){
-                int ops = a1(a - 1);
-                return ops;
-            }
-            return 0;
-        }
-        
-        int a2() {
-            int b = 183941324;
-            return 5;
-        }
-                
         void main() {
-            int resp = a2();
+            int a;
+            for(int i = 0; i < 5; i += 1;) {
+                print(i);
+            }
+            read(a);
         }
-        
 """;
         ParserLL1 pl1 = new ParserLL1(new LexScanner(input));
 

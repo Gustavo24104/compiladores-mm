@@ -1,11 +1,8 @@
 @declaracao de variaveis e main principal
 void main() {
   int a = 10;
-  float b = 2.5;
   bool ok = a > 5;
-  string s = "total";
   int c;
   c = a * 2 + 1;
-  b = b * 2;
   ok = !ok && c >= a;
 }
