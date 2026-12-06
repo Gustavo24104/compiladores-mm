@@ -16,8 +16,9 @@ public class CodeGenVisitor implements Visitor<Void> {
     final Emitter e = new Emitter();
     final SymbolTable table = new StackSymbolTable();
     int next = 0;
-    boolean returned = true;
     HashMap<String, Label> pending = new HashMap<>();
+    int qtdArgs = 0; // pra ser usado no return, pra saber qtos args precisa tirar
+    Tipo returnType = null;
 
 //    public CodeGenVisitor(SymbolTable table) {
 //        this.table = table;
@@ -187,6 +188,8 @@ public class CodeGenVisitor implements Visitor<Void> {
         table.openScope();
         // carregar parametros
         int t = node.getParams().size();
+        qtdArgs = t;
+        returnType = node.getType();
         // nao fiz no visitor do parametros pq nao teria como saber qual offset usaria
         for(int i = 0; i < t; ++i ) {
             ParamNo p = node.getParams().get(i);
@@ -203,7 +206,6 @@ public class CodeGenVisitor implements Visitor<Void> {
         e.place(entrada);
         s.setOffset(entrada.getAddress());
 
-        returned = false;
         node.getCorpo().accept(this);
         // EMITIR RETURN
         if(node.getType().getTipo().equals("void") && !e.getUltima().equalsIgnoreCase("RETURN")) {
@@ -305,6 +307,8 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitReturnDecl(ReturnDecl node) {
+        if(node.getExp() != null) node.getExp().accept(this);
+        e.emit("RETURN", returnType.getTipo().equalsIgnoreCase("void") ? 0 : 1, null, qtdArgs);
         return null;
     }
 
