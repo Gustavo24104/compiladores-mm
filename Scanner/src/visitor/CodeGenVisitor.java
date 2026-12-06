@@ -131,8 +131,6 @@ public class CodeGenVisitor implements Visitor<Void> {
         }
 
         e.emit("STORE", 1, reg(s), s.getOffset());
-        e.emit("STORE", 1, reg(s), s.getOffset());
-        empilhou = false;
         return null;
     }
 
@@ -146,12 +144,14 @@ public class CodeGenVisitor implements Visitor<Void> {
             } // teoricamente eh so 1
             e.prim("putint");
             e.prim("puteol");
+            empilhou = false;
             return null;
         }
         else if(node.getId().getName().equals("read")) {
             Symbol s = sym((NoIdentificador) node.getArgs().getFirst()); // tem q ser sempre id (checado na tabela de simbolos)
             e.emit("LOADA", 0, reg(s), s.getOffset());
             e.prim("getint");
+            empilhou = false;
             return null;
         }
 
@@ -171,6 +171,8 @@ public class CodeGenVisitor implements Visitor<Void> {
             l = pending.computeIfAbsent(node.getId().getName(), k -> e.newLabel());
         }
         e.emitCall("SB", l); // funcoes sempre globais
+        empilhou = node.getTipo() != null
+                && !node.getTipo().getTipo().equalsIgnoreCase("void");
 
         return null;
     }
@@ -351,9 +353,15 @@ public class CodeGenVisitor implements Visitor<Void> {
     @Override
     public Void visitComandoExp(ComandoExp node) {
         if (node.getValue() != null) {
-            empilhou = node.getValue().getTipo() != null
-                    && !node.getValue().getTipo().getTipo().equals("void");
+            empilhou = false;
             node.getValue().accept(this);
+            if (empilhou) {
+                e.emit("POP", 0, null, 1);
+            }
+        }
+        if (node.getId() != null) {
+            empilhou = false;
+            node.getId().accept(this);
             if (empilhou) {
                 e.emit("POP", 0, null, 1);
             }

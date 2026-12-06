@@ -10,15 +10,14 @@ import visitor.TypeCheckerVisitor;
 public class main {
     static void main() {
         String input = """
+        int soma(int x){
+            return x + 2;
+        }
+        
         void main() {
-            int i;
-            read(i);
-            for(int count = i; i > 0; i-= 1;) {
-                int a = 1;
-                print(a);
-                a += 1;
-                print(a);
-            }
+            soma(1);
+            int a = 2;
+            print(soma(a));
         }
 """;
         ParserLL1 pl1 = new ParserLL1(new LexScanner(input));
