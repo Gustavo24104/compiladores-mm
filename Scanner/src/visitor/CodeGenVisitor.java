@@ -24,7 +24,7 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     private Symbol sym(NoIdentificador i) {
         i.setDecl(table.lookup(i.getName()));
-        if(i.getDecl() == null) throw new RuntimeException("Nao declarado: " + i.getName()); // isso aqui nao devia acontecer ne...
+        if(i.getDecl() == null) throw new RuntimeException("Nao declarado: " + i.getName());
         return i.getDecl();
     }
 
@@ -125,12 +125,18 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitChamadaExp(ChamadaExp node) {
-
-
         // carrega args
         for(Exp e : node.getArgs()) {
             e.accept(this);
         }
+        Symbol s = table.lookup(node.getId().getName());
+        // declara variaveis
+//        for(s : s.get)
+
+        Label l = new Label();
+        l.setAddress(s.getOffset());
+
+        e.emitCall("SB", l); // funcoes sempre globais
 
         return null;
     }
@@ -170,6 +176,14 @@ public class CodeGenVisitor implements Visitor<Void> {
         table.declare(s); // nao redeclara
 
         table.openScope();
+        // carregar parametros
+        int t = node.getParams().size();
+        for(int i = 0; i < t; ++i ) {
+            ParamNo p = node.getParams().get(i);
+            Symbol newSymbol = new Symbol(p.getId(), p, table.level(), p.getType());
+            newSymbol.setOffset(i - t);
+            table.declare(newSymbol);
+        }
         Label entrada = e.newLabel();
         Label pulo = e.newLabel();
         e.emitJump("JUMP", 0, pulo);
@@ -270,7 +284,6 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitReturnDecl(ReturnDecl node) {
-
         return null;
     }
 
@@ -289,7 +302,7 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitNoIdentificador(NoIdentificador node) {
-        Symbol s = table.lookup(node.getName());
+        Symbol s = sym(node);
 
         if(s.isFuncao()) {
             System.out.println("que...\n");
