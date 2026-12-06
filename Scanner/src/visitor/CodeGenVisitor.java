@@ -18,7 +18,7 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     int qtdArgs = 0; // pra ser usado no return, pra saber qtos args precisa tirar
     Tipo returnType = null;
-    int entryPoint = -1;
+    boolean empilhou = false; // pra valores de retorno descartados
 
 
 //    public CodeGenVisitor(SymbolTable table) {
@@ -131,6 +131,8 @@ public class CodeGenVisitor implements Visitor<Void> {
         }
 
         e.emit("STORE", 1, reg(s), s.getOffset());
+        e.emit("STORE", 1, reg(s), s.getOffset());
+        empilhou = false;
         return null;
     }
 
@@ -161,13 +163,13 @@ public class CodeGenVisitor implements Visitor<Void> {
         // declara variaveis
 //        for(s : s.get)
 
-        Label l = new Label();
-        if(s != null) {
+        Label l;
+        if (s != null) {
+            l = new Label();
             l.setAddress(s.getOffset());
         } else {
-            pending.putIfAbsent(node.getId().getName(), l);
+            l = pending.computeIfAbsent(node.getId().getName(), k -> e.newLabel());
         }
-
         e.emitCall("SB", l); // funcoes sempre globais
 
         return null;
@@ -234,10 +236,10 @@ public class CodeGenVisitor implements Visitor<Void> {
 
         node.getCorpo().accept(this);
         // EMITIR RETURN
-        if(node.getType().getTipo().equals("void") && !e.getUltima().equalsIgnoreCase("RETURN")) {
+        if(node.getType().getTipo().equals("void")) {
             // 'return' nao eh obrigatorio pra void em codigo...
             // ...mas pode ser que alguem tenha colocado antes (no corpo) ou que nao tenha
-            // ai olha se a ultima instrucao eh um return
+            // ai colocar um return sempre no final pra garantir (return extra nao da problema)
             e.emit("RETURN", 0, null, t);
             // n=0 pq eh void (entao nao retorna nada)
         }
@@ -274,6 +276,7 @@ public class CodeGenVisitor implements Visitor<Void> {
     public Void visitElseDecl(ElseDecl node) {
         if(node.getIfDecl() != null) {
             node.getIfDecl().accept(this);
+            return null;
         }
         table.openScope();
         node.getCorpo().accept(this);
@@ -301,6 +304,7 @@ public class CodeGenVisitor implements Visitor<Void> {
     @Override
     public Void visitForDecl(ForDecl node) {
         table.openScope();
+        int antes = next;
 
         if(node.getInit() != null) {
             node.getInit().accept(this);
@@ -315,6 +319,10 @@ public class CodeGenVisitor implements Visitor<Void> {
         node.getCondicao().accept(this);
         e.emitJump("JUMPIF", 1, corpo);
 
+        int s = next - antes;
+        if (s > 0) e.emit("POP", 0, null, s);
+
+        next = antes;
         table.closeScope();
 
         return null;
@@ -342,9 +350,14 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitComandoExp(ComandoExp node) {
-        if(node.getValue() != null) node.getValue().accept(this);
-        if(node.getId() != null) node.getId().accept(this);
-        //TODO: Isso aqui aparece com op ?
+        if (node.getValue() != null) {
+            empilhou = node.getValue().getTipo() != null
+                    && !node.getValue().getTipo().getTipo().equals("void");
+            node.getValue().accept(this);
+            if (empilhou) {
+                e.emit("POP", 0, null, 1);
+            }
+        }
         return null;
     }
 

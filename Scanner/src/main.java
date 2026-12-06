@@ -11,10 +11,13 @@ public class main {
     static void main() {
         String input = """
         void main() {
-            int i = 5;
-            while(i > 0) {
-                print(i);
-                i -= 1;
+            int i;
+            read(i);
+            for(int count = i; i > 0; i-= 1;) {
+                int a = 1;
+                print(a);
+                a += 1;
+                print(a);
             }
         }
 """;
