@@ -35,23 +35,44 @@ public class ApresentacaoTest {
         Resultado r = new Resultado();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         PrintStream antigo = System.out;
+        NoInicial ast = null;
         System.setOut(new PrintStream(baos));
         try {
+            System.out.println("=== " + arquivo + " ===");
             ParserLL1 parser = new ParserLL1(new LexScanner(codigo));
-            NoInicial ast = parser.parse$();
+            ast = parser.parse$();
             r.erroParser = parser.houveErro();
-            assertNotNull(ast);
+            if (ast == null) {
+                System.out.println("Compilação interrompida.");
+                return r;
+            }
             ast.accept(r.simbolos);
+            r.simbolos.printErrors();
+
             ast.accept(r.tipos);
-            if (!r.bloqueada()) {
+            r.tipos.printMensagens();
+
+            if (r.bloqueada()) {
+                System.out.println("Compilação interrompida: o gerador de código não será executado.");
+            } else {
                 CodeGenVisitor gerador = new CodeGenVisitor();
                 ast.accept(gerador);
-                r.execucao = new TamInterpreter().run(gerador.listing()).output().replace("\r\n", "\n").strip();
+                String codigoTAM = gerador.listing();
+
+                System.out.println("Código TAM: ");
+                System.out.println(codigoTAM);
+
+                System.out.println("Começando execução...");
+                TamInterpreter.Result res = new TamInterpreter().run(codigoTAM);
+                System.out.println(res.output());
+                r.execucao = res.output().replace("\r\n", "\n").strip();
             }
         } finally {
             System.setOut(antigo);
+            r.saida = baos.toString();
+            System.out.print(r.saida);
         }
-        r.saida = baos.toString();
+        assertNotNull(ast);
         return r;
     }
 
