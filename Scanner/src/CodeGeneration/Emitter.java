@@ -15,6 +15,7 @@ public class Emitter {
 
     public int emit(String op, int n, String reg, int d) {
         Instruction i = new Instruction();
+        i.reg = reg;
         i.op = op;
         i.n = TEM_N.contains(op) ? "" + n : null;
         i.d = op.equals("HALT") ? null : "" + d;
@@ -22,22 +23,22 @@ public class Emitter {
         return codigo.size() - 1;
     }
 
-    void prim(String name) {
+    public void prim(String name) {
         codigo.get(emit("CALL", 0, "PB", 0)).d = name;
     }
 
-    void emitJump(String op, int n, Label alvo) {
+    public void emitJump(String op, int n, Label alvo) {
         int a = emit(op, n, "CB", alvo.address);
         if(alvo.address < 0) alvo.pending.add(a);
     }
 
-    Label newLavel() {
+    public Label newLabel() {
         Label l = new Label();
         labels.add(l);
         return l;
     }
 
-    void place(Label l) {
+    public void place(Label l) {
         l.address = codigo.size();
         for (int a : l.pending){
             codigo.get(a).d = "" + l.address;
@@ -45,7 +46,7 @@ public class Emitter {
         l.pending.clear();
     }
 
-    void emitCall(String regSL, Label alvo) {
+    public void emitCall(String regSL, Label alvo) {
         emitJump("CALL", 0, alvo);
         codigo.getLast().n = regSL;
     }

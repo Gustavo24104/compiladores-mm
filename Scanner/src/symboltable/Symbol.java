@@ -11,6 +11,7 @@ public class Symbol {
     private Tipo type;
     private List<Tipo> paramTypes;
     private int level;
+
     private int offset;
 
     public Symbol(String name, Decl declNode, int level, Tipo type) {
@@ -28,6 +29,7 @@ public class Symbol {
     }
 
     public String getName() { return name; }
+
     public String getCategory() { return category; }
     public void setCategory(String cat) {this.category = cat;}
     public Decl getDeclNode() { return declNode; }
@@ -38,6 +40,10 @@ public class Symbol {
     public boolean isFuncao() { return paramTypes != null; }
     public Tipo getType() { return type; }
     public void setType(Tipo type) { this.type = type; }
+    public int getOffset() { return offset; }
+    public void setOffset(int offset) {
+        this.offset = offset;
+    }
 
     @Override
     public String toString() {

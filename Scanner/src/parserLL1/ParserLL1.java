@@ -4,6 +4,7 @@
 package parserLL1;
 import Scanner.*;
 import ast.*;
+import com.sun.source.tree.Tree;
 import visitor.SourcePrinterVisitor;
 import visitor.SymbolTableVisitor;
 import visitor.TreePrinterVisitor;
@@ -780,6 +781,7 @@ void main() {
   int a = 0;
   for (int i = 0; i < 10; i += 1;) {
     a += i * 2;
+    a = 3;
   }
   a -= 2; @ erro aqui, i nao foi declarado
 }""";
@@ -797,6 +799,10 @@ void main() {
         SymbolTableVisitor stv = new SymbolTableVisitor();
         root.accept(stv);
         stv.printErrors();
+
+        TreePrinterVisitor tpv = new TreePrinterVisitor();
+        root.accept(tpv);
+        System.out.println(tpv.getResult());
 
         TypeCheckerVisitor tcv = new TypeCheckerVisitor();
         root.accept(tcv);
