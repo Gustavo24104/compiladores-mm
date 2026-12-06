@@ -62,8 +62,13 @@ public class main {
         root.accept(cgv);
         String codigoTAM = cgv.listing();
 
+        System.out.println("Código TAM: ");
+        System.out.println(codigoTAM);
+
+        System.out.println("Começando execução...");
         TamInterpreter ti = new TamInterpreter();
         TamInterpreter.Result res = ti.run(codigoTAM);
+
         System.out.println(res.output());
     }
 }
