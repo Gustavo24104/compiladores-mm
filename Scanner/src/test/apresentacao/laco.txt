@@ -1,0 +1,11 @@
+@lacos for e while
+void main() {
+  for (int i = 1; i <= 3; i += 1;) {
+    print(i);
+  }
+  int n = 3;
+  while (n > 0) {
+    print(n);
+    n -= 1;
+  }
+}

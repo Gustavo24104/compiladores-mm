@@ -112,6 +112,13 @@ public class ApresentacaoTest {
         assertEquals("7\n17", r.execucao);
     }
 
+    @Test
+    void lacos() throws IOException {
+        Resultado r = compilar("laco.txt");
+        assertSemErros(r);
+        assertEquals("1\n2\n3\n3\n2\n1", r.execucao);
+    }
+
     private static void assertSemErros(Resultado r) {
         assertFalse(r.bloqueada());
         assertTrue(r.tipos.getAvisos().isEmpty());
