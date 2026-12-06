@@ -800,6 +800,9 @@ public class ParserLL1 {
             int s = 13;
             int a = 67;
             bool c;
+            if(c == true) {
+                a += 4;
+            }
             double(14);
         }
         

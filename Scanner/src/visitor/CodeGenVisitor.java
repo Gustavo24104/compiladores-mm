@@ -191,15 +191,18 @@ public class CodeGenVisitor implements Visitor<Void> {
         Label h = e.newLabel();
         node.getCondicao().accept(this);
         e.emitJump("JUMPIF", 0, g);
+        table.openScope();
+        node.getThenDecl().accept(this);
+        table.closeScope();
+
         if(node.getElseDecl() != null) {
             e.emitJump("JUMP", 0, h);
             e.place(g);
             node.getElseDecl().accept(this);
             e.place(h);
+        } else {
+            e.place(g);
         }
-        table.openScope();
-        node.getThenDecl().accept(this);
-        table.closeScope();
         return null;
     }
 
@@ -267,7 +270,6 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitReturnDecl(ReturnDecl node) {
-
 
         return null;
     }
