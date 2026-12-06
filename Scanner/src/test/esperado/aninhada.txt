@@ -1,2 +1,3 @@
 Erro de símbolo na linha 5! Funções aninhadas não são permitidas.
+Erro de símbolo na linha 6! interna não foi declarado
 Verificação de tipos terminada sem erros

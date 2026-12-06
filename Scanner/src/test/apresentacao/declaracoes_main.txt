@@ -5,4 +5,11 @@ void main() {
   int c;
   c = a * 2 + 1;
   ok = !ok && c >= a;
+  print(a);
+  print(c);
+  if (ok) {
+    print(1);
+  } else {
+    print(0);
+  }
 }

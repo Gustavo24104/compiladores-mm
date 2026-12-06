@@ -6,4 +6,6 @@ int soma(int x, int y) {
 void main() {
   int r = soma(3, 4);
   int t = soma(r, 10);
+  print(r);
+  print(t);
 }

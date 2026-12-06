@@ -1,9 +1,11 @@
 package test;
 
+import CodeGeneration.TamInterpreter;
 import Scanner.LexScanner;
 import ast.NoInicial;
 import org.junit.jupiter.api.Test;
 import parserLL1.ParserLL1;
+import visitor.CodeGenVisitor;
 import visitor.SymbolTableVisitor;
 import visitor.TypeCheckerVisitor;
 
@@ -21,6 +23,11 @@ public class ApresentacaoTest {
         boolean erroParser;
         SymbolTableVisitor simbolos = new SymbolTableVisitor();
         TypeCheckerVisitor tipos = new TypeCheckerVisitor();
+        String execucao;
+
+        boolean bloqueada() {
+            return erroParser || !simbolos.getErros().isEmpty() || !tipos.getErros().isEmpty();
+        }
     }
 
     private static Resultado compilar(String arquivo) throws IOException {
@@ -36,6 +43,11 @@ public class ApresentacaoTest {
             assertNotNull(ast);
             ast.accept(r.simbolos);
             ast.accept(r.tipos);
+            if (!r.bloqueada()) {
+                CodeGenVisitor gerador = new CodeGenVisitor();
+                ast.accept(gerador);
+                r.execucao = new TamInterpreter().run(gerador.listing()).output().replace("\r\n", "\n").strip();
+            }
         } finally {
             System.setOut(antigo);
         }
@@ -48,6 +60,8 @@ public class ApresentacaoTest {
         Resultado r = compilar("erro_lexico.txt");
         assertTrue(r.saida.contains("Erro lexico! Caractere inesperado na linha 3"));
         assertTrue(r.erroParser);
+        assertTrue(r.bloqueada());
+        assertNull(r.execucao);
     }
 
     @Test
@@ -56,6 +70,8 @@ public class ApresentacaoTest {
         assertFalse(r.saida.contains("Erro lexico"));
         assertTrue(r.saida.contains("Esperado: FECHA_PARENTESES"));
         assertTrue(r.erroParser);
+        assertTrue(r.bloqueada());
+        assertNull(r.execucao);
     }
 
     @Test
@@ -66,6 +82,8 @@ public class ApresentacaoTest {
         assertTrue(r.simbolos.getErros().get(0).contains("linha 4! x não foi declarado"));
         assertEquals(1, r.tipos.getErros().size());
         assertTrue(r.tipos.getErros().get(0).contains("linha 3! inicialização de 's': esperado string, veio int"));
+        assertTrue(r.bloqueada());
+        assertNull(r.execucao);
     }
 
     @Test
@@ -76,22 +94,26 @@ public class ApresentacaoTest {
         assertTrue(r.erroParser);
         assertEquals(1, r.simbolos.getErros().size());
         assertEquals(1, r.tipos.getErros().size());
+        assertTrue(r.bloqueada());
+        assertNull(r.execucao);
     }
 
     @Test
     void declaracoesEMain() throws IOException {
-        assertSemErros(compilar("declaracoes_main.txt"));
+        Resultado r = compilar("declaracoes_main.txt");
+        assertSemErros(r);
+        assertEquals("10\n21\n0", r.execucao);
     }
 
     @Test
     void funcaoEMain() throws IOException {
-        assertSemErros(compilar("funcao_main.txt"));
+        Resultado r = compilar("funcao_main.txt");
+        assertSemErros(r);
+        assertEquals("7\n17", r.execucao);
     }
 
     private static void assertSemErros(Resultado r) {
-        assertFalse(r.erroParser);
-        assertTrue(r.simbolos.getErros().isEmpty());
-        assertTrue(r.tipos.getErros().isEmpty());
+        assertFalse(r.bloqueada());
         assertTrue(r.tipos.getAvisos().isEmpty());
     }
 }
