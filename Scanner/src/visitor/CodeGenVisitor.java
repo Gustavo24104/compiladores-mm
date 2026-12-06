@@ -15,6 +15,7 @@ public class CodeGenVisitor implements Visitor<Void> {
     final SymbolTable table = new StackSymbolTable();
     int next = 0;
     HashMap<String, Label> pending = new HashMap<>();
+
     int qtdArgs = 0; // pra ser usado no return, pra saber qtos args precisa tirar
     Tipo returnType = null;
     int entryPoint = -1;
@@ -39,8 +40,9 @@ public class CodeGenVisitor implements Visitor<Void> {
         if(s.getLevel() == 0) {
             return "SB";
         }
-        int k = table.level() - s.getLevel();
-        return k == 0 ? "LB" : "L" + k;
+        return "LB"; // nao temos funcoes aninhadas, entao escopo eh "sempre" LB (exceto pra vars globais)
+//        int k = table.level() - s.getLevel();
+//        return k == 0 ? "LB" : "L" + k;
     }
 
     private String getOp(String op) {
@@ -274,18 +276,18 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitWhileDecl(WhileDecl node) {
+        table.openScope();
         Label g = e.newLabel();
         Label h = e.newLabel();
         e.emitJump("JUMP", 0, h);
         e.place(g);
 
-        table.openScope();
         node.getCorpo().accept(this);
-        table.closeScope();
 
         e.place(h);
         node.getCondicao().accept(this);
         e.emitJump("JUMPIF", 1, g);
+        table.closeScope();
         return null;
     }
 

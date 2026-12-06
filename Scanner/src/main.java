@@ -10,9 +10,7 @@ public class main {
     static void main() {
         String input = """
         void main() {
-            for(int i = 0; i < 67; i += 1;) {
-                print(67);
-            }
+        
         }
 """;
         ParserLL1 pl1 = new ParserLL1(new LexScanner(input));
