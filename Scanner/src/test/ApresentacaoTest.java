@@ -38,7 +38,7 @@ public class ApresentacaoTest {
         NoInicial ast = null;
         System.setOut(new PrintStream(baos));
         try {
-            System.out.println("=== " + arquivo + " ===");
+            System.out.println("\n--- " + arquivo + " --- \n");
             ParserLL1 parser = new ParserLL1(new LexScanner(codigo));
             ast = parser.parse$();
             r.erroParser = parser.houveErro();
