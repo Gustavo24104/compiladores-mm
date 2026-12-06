@@ -104,6 +104,13 @@ public class CodeGenVisitor implements Visitor<Void> {
     public Void visitAtribExp(AtribExp node) { //TODO: implementar +=. -= etc
         node.getValue().accept(this);
         Symbol s = sym((NoIdentificador) node.getId()); // teoricamente sempre vai ser NoIdentificador (se nao fosse teria dado erro antes)
+
+        if(!node.getOp().isEmpty()) { // ent preciso fazer uma operação
+            e.emit("LOAD", 1, reg(s), s.getOffset()); // primeiro carrega a variavel
+            e.prim(getOp(node.getOp().substring(0, 1))); // dps faz a operacao q ela precisa
+            // note q so precisa do primeiro caractere pra descobrir a operacao
+        }
+
         e.emit("STORE", 1, reg(s), s.getOffset());
         return null;
     }
@@ -111,11 +118,6 @@ public class CodeGenVisitor implements Visitor<Void> {
     @Override
     public Void visitChamadaExp(ChamadaExp node) {
         return null;
-    }
-
-    @Override
-    public Void visitDeclVarGlobal(DeclVarGlobal node) {
-        return var(node.getAtrib(), node.getId(), node);
     }
 
     private Void var(Exp atrib, String id, Decl node) {
@@ -130,12 +132,30 @@ public class CodeGenVisitor implements Visitor<Void> {
     }
 
     @Override
+    public Void visitDeclVarGlobal(DeclVarGlobal node) {
+        return var(node.getAtrib(), node.getId(), node);
+    }
+
+    @Override
     public Void visitDeclVarLocal(DeclVarLocal node) {
         return var(node.getAtrib(), node.getId(), node);
     }
 
     @Override
     public Void visitDeclFunc(DeclFunc node) {
+        Symbol s = table.lookup(node.getId());
+        Label entrada = e.newLabel();
+        Label pulo = e.newLabel();
+        e.emitJump("JUMP", 0, pulo);
+        // EMITIR ENTRADA
+        e.place(entrada);
+        s.setOffset(entrada.getAddress());
+        node.getCorpo().accept(this);
+        // EMITIR RETURN
+
+        e.place(pulo);
+
+
         return null;
     }
 
@@ -157,6 +177,10 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitElseDecl(ElseDecl node) {
+        if(node.getIfDecl() != null) {
+            node.getIfDecl().accept(this);
+        }
+        node.getCorpo().accept(this);
         return null;
     }
 
@@ -175,6 +199,17 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitForDecl(ForDecl node) {
+        if(node.getInit() != null) {
+            node.getInit().accept(this);
+        }
+        Label teste = e.newLabel();
+        Label corpo = e.newLabel();
+        e.emitJump("JUMP", 0, teste);
+        e.place(corpo);
+        node.getCorpo().accept(this);
+        node.getAtrib().accept(this); // "incremento" ao final
+        e.place(teste);
+        node.getCondicao().accept(this);
         return null;
     }
 
@@ -194,17 +229,22 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitReturnDecl(ReturnDecl node) {
+
+
         return null;
     }
 
     @Override
     public Void visitComandoExp(ComandoExp node) {
+        if(node.getValue() != null) node.getValue().accept(this);
+        if(node.getId() != null) node.getId().accept(this);
+        //TODO: Isso aqui aparece com op ?
         return null;
     }
 
     @Override
     public Void visitTipo(Tipo node) {
-        return null;
+        return null; //TODO: Eh isso aqui msm ne?
     }
 
     @Override
@@ -226,8 +266,12 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitNoInicial(NoInicial node) {
+        if(node.getDecls() != null) {
+            for(Decl d : node.getDecls()) {
+                if(d != null) d.accept(this);
+            }
+        }
         return null;
     }
-
 
 }

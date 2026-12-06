@@ -6,5 +6,9 @@ import java.util.List;
 public class Label {
     int address = -1;
     final List<Integer> pending = new ArrayList<>();
+
+    public int getAddress() {
+        return address;
+    }
 }
 

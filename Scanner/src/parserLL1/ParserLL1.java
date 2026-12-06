@@ -777,8 +777,13 @@ bool ehPrimo(int n) {\s
     return true;
 }
 
+void a() {
+
+}
+
 void main() {
   int a = 0;
+  float que = que + 2;
   for (int i = 0; i < 10; i += 1;) {
     a += i * 2;
     a = 3;
@@ -796,13 +801,14 @@ void main() {
         SourcePrinterVisitor sp = new SourcePrinterVisitor();
         System.out.println(root.accept(sp));
 
+        TreePrinterVisitor tpv = new TreePrinterVisitor();
+        root.accept(tpv);
+        System.out.println(tpv.getResult());
+
         SymbolTableVisitor stv = new SymbolTableVisitor();
         root.accept(stv);
         stv.printErrors();
 
-        TreePrinterVisitor tpv = new TreePrinterVisitor();
-        root.accept(tpv);
-        System.out.println(tpv.getResult());
 
         TypeCheckerVisitor tcv = new TypeCheckerVisitor();
         root.accept(tcv);
