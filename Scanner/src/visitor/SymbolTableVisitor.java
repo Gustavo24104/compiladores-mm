@@ -118,11 +118,11 @@ public class SymbolTableVisitor implements Visitor<Void> {
     public Void visitDeclFunc(DeclFunc node) {
         if(sst.level() != 0) {
             erros.add("Erro de símbolo na linha " + node.getLine() + "! Funções aninhadas não são permitidas.");
-            declararFuncao(node);
-            sst.openScope();
-            node.getParams().forEach(p -> p.accept(this));
-            node.getCorpo().accept(this);
-            sst.closeScope();
+//            declararFuncao(node);
+//            sst.openScope();
+//            node.getParams().forEach(p -> p.accept(this));
+//            node.getCorpo().accept(this);
+//            sst.closeScope();
             return null;
         }
         declararFuncao(node);
@@ -183,16 +183,16 @@ public class SymbolTableVisitor implements Visitor<Void> {
 
     @Override
     public Void visitForDecl(ForDecl node) {
+        sst.openScope();
         if (node.getInit() != null) {
-            sst.openScope();
             node.getInit().accept(this);
         }
         if (node.getCondicao() != null) node.getCondicao().accept(this);
         if (node.getAtrib() != null) node.getAtrib().accept(this);
         if (node.getCorpo() != null) {
             node.getCorpo().accept(this);
-            sst.closeScope();
         }
+        sst.closeScope();
         return null;
     }
 

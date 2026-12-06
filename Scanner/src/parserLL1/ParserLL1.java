@@ -5,10 +5,7 @@ package parserLL1;
 import Scanner.*;
 import ast.*;
 import com.sun.source.tree.Tree;
-import visitor.SourcePrinterVisitor;
-import visitor.SymbolTableVisitor;
-import visitor.TreePrinterVisitor;
-import visitor.TypeCheckerVisitor;
+import visitor.*;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -766,30 +763,47 @@ public class ParserLL1 {
 //                }""";
 
 
+//        String input = """
+//int soma(int abc) {\s
+//    int res = 12;
+//    if( (ehPrimo(abc) && !ehPrimo(abc)) && (abc >= 12 || abc < 32) ){ return abc * 3; }
+//    else {return 0;}
+//}
+//
+//bool ehPrimo(int n) {\s
+//    return true;
+//}
+//
+//void a() {
+//
+//}
+//
+//void main() {
+//  int a = 0;
+//  float que = que + 2;
+//  for (int i = 0; i < 10; i += 1;) {
+//    a += i * 2;
+//    a = 3;
+//  }
+//  a -= 2; @ erro aqui, i nao foi declarado
+//}""";
+
         String input = """
-int soma(int abc) {\s
-    int res = 12;
-    if( (ehPrimo(abc) && !ehPrimo(abc)) && (abc >= 12 || abc < 32) ){ return abc * 3; }
-    else {return 0;}
-}
-
-bool ehPrimo(int n) {\s
-    return true;
-}
-
-void a() {
-
-}
-
-void main() {
-  int a = 0;
-  float que = que + 2;
-  for (int i = 0; i < 10; i += 1;) {
-    a += i * 2;
-    a = 3;
-  }
-  a -= 2; @ erro aqui, i nao foi declarado
-}""";
+        int double(int a) {
+            int b = 2;
+            int new = 12;
+            int g = b + new + 3;
+            return 2 * b;
+        }
+        
+        void main() {
+            int s = 13;
+            int a = 67;
+            bool c;
+            double(14);
+        }
+        
+""";
         ParserLL1 pl1 = new ParserLL1(new LexScanner(input));
 
         NoInicial root = pl1.parse$();
@@ -801,9 +815,9 @@ void main() {
         SourcePrinterVisitor sp = new SourcePrinterVisitor();
         System.out.println(root.accept(sp));
 
-        TreePrinterVisitor tpv = new TreePrinterVisitor();
-        root.accept(tpv);
-        System.out.println(tpv.getResult());
+//        TreePrinterVisitor tpv = new TreePrinterVisitor();
+//        root.accept(tpv);
+//        System.out.println(tpv.getResult());
 
         SymbolTableVisitor stv = new SymbolTableVisitor();
         root.accept(stv);
@@ -818,5 +832,10 @@ void main() {
             System.out.println("Compilação interrompida: o gerador de código não será executado.");
             return;
         }
+        CodeGenVisitor cgv = new CodeGenVisitor();
+        root.accept(cgv);
+        System.out.println(cgv.listing());
+
+
     }
 }

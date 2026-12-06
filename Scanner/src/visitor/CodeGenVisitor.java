@@ -14,13 +14,16 @@ public class CodeGenVisitor implements Visitor<Void> {
     int level = 0;
     int next = 0;
 
-    String listing(No programa) {
-        programa.accept(this);
-        e.emit("HALT", 0, null, 0);
+//    public CodeGenVisitor(SymbolTable table) {
+//        this.table = table;
+//    }
+
+    public String listing() {
         return e.listing();
     }
 
     private Symbol sym(NoIdentificador i) {
+        i.setDecl(table.lookup(i.getName()));
         if(i.getDecl() == null) throw new RuntimeException("Nao declarado: " + i.getName()); // isso aqui nao devia acontecer ne...
         return i.getDecl();
     }
@@ -29,7 +32,7 @@ public class CodeGenVisitor implements Visitor<Void> {
         if(s.getLevel() == 0) {
             return "SB";
         }
-        int k = level - s.getLevel();
+        int k = table.level() - s.getLevel();
         return k == 0 ? "LB" : "L" + k;
     }
 
@@ -93,7 +96,12 @@ public class CodeGenVisitor implements Visitor<Void> {
     public Void visitConstExp(ConstExp node) {
         if(node.getType().getTipo().equals("int") ) {
             e.emit("LOADL", 0, null, (int) node.getValue());
-        } else {
+        } else if(node.getType().getTipo().equals("bool")) {
+            e.emit("LOADL", 0, null,
+                    (boolean) node.getValue() ? 1 : 0);
+        }
+
+        else {
             System.out.println(node.getType().getTipo() + " Nao implementado!");
         }
         return null;
@@ -105,7 +113,7 @@ public class CodeGenVisitor implements Visitor<Void> {
         node.getValue().accept(this);
         Symbol s = sym((NoIdentificador) node.getId()); // teoricamente sempre vai ser NoIdentificador (se nao fosse teria dado erro antes)
 
-        if(!node.getOp().isEmpty()) { // ent preciso fazer uma operação
+        if(!node.getOp().equals("=")) { // ent preciso fazer uma operação
             e.emit("LOAD", 1, reg(s), s.getOffset()); // primeiro carrega a variavel
             e.prim(getOp(node.getOp().substring(0, 1))); // dps faz a operacao q ela precisa
             // note q so precisa do primeiro caractere pra descobrir a operacao
@@ -117,33 +125,51 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitChamadaExp(ChamadaExp node) {
-        return null;
-    }
 
-    private Void var(Exp atrib, String id, Decl node) {
-        if(atrib != null) {
-            atrib.accept(this);
-        } else {
-            e.emit("PUSH", 0, null, 1);
+
+        // carrega args
+        for(Exp e : node.getArgs()) {
+            e.accept(this);
         }
-        Symbol s = table.lookup(id);
-        s.setOffset(next++);
+
         return null;
     }
 
     @Override
     public Void visitDeclVarGlobal(DeclVarGlobal node) {
-        return var(node.getAtrib(), node.getId(), node);
+        Exp atrib = node.getAtrib();
+        if(atrib != null) {
+            atrib.accept(this);
+        } else {
+            e.emit("PUSH", 0, null, 1);
+        }
+        Symbol s = new Symbol(node.getId(), node, table.level(), node.getType());
+        s.setOffset(next++);
+        table.declare(s);
+        return null;
     }
 
     @Override
     public Void visitDeclVarLocal(DeclVarLocal node) {
-        return var(node.getAtrib(), node.getId(), node);
+        Exp atrib = node.getAtrib();
+        if(atrib != null) {
+            atrib.accept(this);
+        } else {
+            e.emit("PUSH", 0, null, 1);
+        }
+        Symbol s = new Symbol(node.getId(), node, table.level(), node.getType());
+        s.setOffset(next++);
+        table.declare(s);
+        return null;
     }
 
     @Override
     public Void visitDeclFunc(DeclFunc node) {
-        Symbol s = table.lookup(node.getId());
+        Symbol s = new Symbol(node.getId(), node, table.level(), node.getType());
+        s.setParamTypes(node.getParams().stream().map(ParamNo::getType).toList());
+        table.declare(s); // nao redeclara
+
+        table.openScope();
         Label entrada = e.newLabel();
         Label pulo = e.newLabel();
         e.emitJump("JUMP", 0, pulo);
@@ -154,7 +180,7 @@ public class CodeGenVisitor implements Visitor<Void> {
         // EMITIR RETURN
 
         e.place(pulo);
-
+        table.closeScope();
 
         return null;
     }
@@ -165,13 +191,15 @@ public class CodeGenVisitor implements Visitor<Void> {
         Label h = e.newLabel();
         node.getCondicao().accept(this);
         e.emitJump("JUMPIF", 0, g);
-        node.getThenDecl().accept(this);
         if(node.getElseDecl() != null) {
             e.emitJump("JUMP", 0, h);
             e.place(g);
             node.getElseDecl().accept(this);
             e.place(h);
         }
+        table.openScope();
+        node.getThenDecl().accept(this);
+        table.closeScope();
         return null;
     }
 
@@ -180,7 +208,9 @@ public class CodeGenVisitor implements Visitor<Void> {
         if(node.getIfDecl() != null) {
             node.getIfDecl().accept(this);
         }
+        table.openScope();
         node.getCorpo().accept(this);
+        table.closeScope();
         return null;
     }
 
@@ -190,7 +220,11 @@ public class CodeGenVisitor implements Visitor<Void> {
         Label h = e.newLabel();
         e.emitJump("JUMP", 0, h);
         e.place(g);
+
+        table.openScope();
         node.getCorpo().accept(this);
+        table.closeScope();
+
         e.place(h);
         node.getCondicao().accept(this);
         e.emitJump("JUMPIF", 1, g);
@@ -199,6 +233,8 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitForDecl(ForDecl node) {
+        table.openScope();
+
         if(node.getInit() != null) {
             node.getInit().accept(this);
         }
@@ -210,6 +246,9 @@ public class CodeGenVisitor implements Visitor<Void> {
         node.getAtrib().accept(this); // "incremento" ao final
         e.place(teste);
         node.getCondicao().accept(this);
+
+        table.closeScope();
+
         return null;
     }
 
@@ -223,7 +262,6 @@ public class CodeGenVisitor implements Visitor<Void> {
         int s = next - antes;
         if(s > 0) e.emit("POP", 0, null, s);
         next = antes;
-        table.closeScope();
         return null;
     }
 
@@ -271,6 +309,7 @@ public class CodeGenVisitor implements Visitor<Void> {
                 if(d != null) d.accept(this);
             }
         }
+        e.emit("HALT", 0, null, 0);
         return null;
     }
 

@@ -63,6 +63,7 @@ public class Emitter {
         for(int a  = 0; a < codigo.size(); ++a) {
             Instruction i = codigo.get(a);
             String t = i.op + (i.n == null ? "" : "(" + i.n + ")");
+            if (i.d != null) t += " " + i.d + (i.reg == null ? "" : "[" + i.reg + "]" );
             sb.append(String.format("%-18s ; %d%n", t, a));
         }
         return sb.toString();

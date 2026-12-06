@@ -40,10 +40,11 @@ public class Symbol {
     public boolean isFuncao() { return paramTypes != null; }
     public Tipo getType() { return type; }
     public void setType(Tipo type) { this.type = type; }
-    public int getOffset() { return offset; }
     public void setOffset(int offset) {
         this.offset = offset;
     }
+
+    public int getOffset() { return offset; }
 
     @Override
     public String toString() {
