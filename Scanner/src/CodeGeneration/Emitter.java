@@ -23,6 +23,10 @@ public class Emitter {
         return codigo.size() - 1;
     }
 
+    public String getUltima() {
+        return codigo.getLast().op;
+    }
+
     public void prim(String name) {
         codigo.get(emit("CALL", 0, "PB", 0)).d = name;
     }

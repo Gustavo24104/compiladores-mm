@@ -7,12 +7,17 @@ import symboltable.StackSymbolTable;
 import symboltable.Symbol;
 import symboltable.SymbolTable;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
 public class CodeGenVisitor implements Visitor<Void> {
 
     final Emitter e = new Emitter();
     final SymbolTable table = new StackSymbolTable();
-    int level = 0;
     int next = 0;
+    boolean returned = true;
+    HashMap<String, Label> pending = new HashMap<>();
 
 //    public CodeGenVisitor(SymbolTable table) {
 //        this.table = table;
@@ -134,7 +139,11 @@ public class CodeGenVisitor implements Visitor<Void> {
 //        for(s : s.get)
 
         Label l = new Label();
-        l.setAddress(s.getOffset());
+        if(s != null) {
+            l.setAddress(s.getOffset());
+        } else {
+            pending.putIfAbsent(node.getId().getName(), l);
+        }
 
         e.emitCall("SB", l); // funcoes sempre globais
 
@@ -173,25 +182,37 @@ public class CodeGenVisitor implements Visitor<Void> {
     public Void visitDeclFunc(DeclFunc node) {
         Symbol s = new Symbol(node.getId(), node, table.level(), node.getType());
         s.setParamTypes(node.getParams().stream().map(ParamNo::getType).toList());
-        table.declare(s); // nao redeclara
+        table.declare(s); // nao redeclara pq foi verificado anteriormente
 
         table.openScope();
         // carregar parametros
         int t = node.getParams().size();
+        // nao fiz no visitor do parametros pq nao teria como saber qual offset usaria
         for(int i = 0; i < t; ++i ) {
             ParamNo p = node.getParams().get(i);
             Symbol newSymbol = new Symbol(p.getId(), p, table.level(), p.getType());
             newSymbol.setOffset(i - t);
             table.declare(newSymbol);
         }
-        Label entrada = e.newLabel();
+        // backpatching
+        Label entrada = pending.containsKey(node.getId()) ? pending.get(node.getId())
+                : e.newLabel();
         Label pulo = e.newLabel();
         e.emitJump("JUMP", 0, pulo);
         // EMITIR ENTRADA
         e.place(entrada);
         s.setOffset(entrada.getAddress());
+
+        returned = false;
         node.getCorpo().accept(this);
         // EMITIR RETURN
+        if(node.getType().getTipo().equals("void") && !e.getUltima().equalsIgnoreCase("RETURN")) {
+            // 'return' nao eh obrigatorio pra void em codigo...
+            // ...mas pode ser que alguem tenha colocado antes (no corpo) ou que nao tenha
+            // ai olha se a ultima instrucao eh um return
+            e.emit("RETURN", 0, null, t);
+            // n=0 pq eh void (entao nao retorna nada)
+        }
 
         e.place(pulo);
         table.closeScope();
@@ -314,7 +335,7 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitParamNo(ParamNo node) {
-        return null;
+        return null; // realmente nao faz nada
     }
 
     @Override

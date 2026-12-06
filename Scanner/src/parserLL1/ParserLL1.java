@@ -789,20 +789,21 @@ public class ParserLL1 {
 //}""";
 
         String input = """
-        int double(int a, int abcd) {
-            int b = 2 + a - abcd;
-            int new = 12;
-            int g = b + new + 3;
-            return 2 * b;
+        int a1(int a) {
+            if(a > 2){
+                int ops = a1(a - 1);
+                return ops;
+            }
+            return 0;
         }
         
-        void que() {
-            int b = 67;
+        int a2() {
+            int b = 183941324;
+            return 5;
         }
         
         void main() {
-            double(14, 89);
-            que();
+            int resp = a2();
         }
         
 """;
