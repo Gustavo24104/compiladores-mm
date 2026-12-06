@@ -1,3 +1,5 @@
-LOADL       42
-CALL        putint
+LOADL 67           ; 1
+LOAD(1) 0[LB]      ; 2
+CALL putint[PB]    ; 3
+CALL puteol[PB]    ; 4
 HALT
