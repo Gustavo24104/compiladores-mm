@@ -119,7 +119,6 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitAtribExp(AtribExp node) { //TODO: implementar +=. -= etc
-        node.getValue().accept(this);
         Symbol s = sym((NoIdentificador) node.getId()); // teoricamente sempre vai ser NoIdentificador (se nao fosse teria dado erro antes)
 
         if(!node.getOp().equals("=")) { // ent preciso fazer uma operação
