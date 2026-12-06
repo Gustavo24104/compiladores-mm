@@ -124,8 +124,11 @@ public class CodeGenVisitor implements Visitor<Void> {
 
         if(!node.getOp().equals("=")) { // ent preciso fazer uma operação
             e.emit("LOAD", 1, reg(s), s.getOffset()); // primeiro carrega a variavel
+            node.getValue().accept(this);
             e.prim(getOp(node.getOp().substring(0, 1))); // dps faz a operacao q ela precisa
             // note q so precisa do primeiro caractere pra descobrir a operacao
+        } else {
+            node.getValue().accept(this);
         }
 
         e.emit("STORE", 1, reg(s), s.getOffset());
