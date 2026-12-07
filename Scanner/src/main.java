@@ -2,10 +2,7 @@ import CodeGeneration.TamInterpreter;
 import Scanner.LexScanner;
 import ast.NoInicial;
 import parserLL1.ParserLL1;
-import visitor.CodeGenVisitor;
-import visitor.SourcePrinterVisitor;
-import visitor.SymbolTableVisitor;
-import visitor.TypeCheckerVisitor;
+import visitor.*;
 
 public class main {
     static void main() {
@@ -28,12 +25,12 @@ public class main {
             return;
         }
 
-//        SourcePrinterVisitor sp = new SourcePrinterVisitor();
-//        System.out.println(root.accept(sp));
+        SourcePrinterVisitor sp = new SourcePrinterVisitor();
+        System.out.println(root.accept(sp));
 
-//        TreePrinterVisitor tpv = new TreePrinterVisitor();
-//        root.accept(tpv);
-//        System.out.println(tpv.getResult());
+        TreePrinterVisitor tpv = new TreePrinterVisitor();
+        root.accept(tpv);
+        System.out.println(tpv.getResult());
 
         SymbolTableVisitor stv = new SymbolTableVisitor();
         root.accept(stv);

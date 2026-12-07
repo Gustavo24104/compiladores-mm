@@ -7,7 +7,7 @@ import symboltable.StackSymbolTable;
 import symboltable.Symbol;
 import symboltable.SymbolTable;
 
-import java.util.*;
+import java.util.HashMap;
 
 public class CodeGenVisitor implements Visitor<Void> {
 
@@ -19,11 +19,6 @@ public class CodeGenVisitor implements Visitor<Void> {
     int qtdArgs = 0; // pra ser usado no return, pra saber qtos args precisa tirar
     Tipo returnType = null;
     boolean empilhou = false; // pra valores de retorno descartados
-
-
-//    public CodeGenVisitor(SymbolTable table) {
-//        this.table = table;
-//    }
 
 
     public String listing() {
@@ -118,7 +113,7 @@ public class CodeGenVisitor implements Visitor<Void> {
 
 
     @Override
-    public Void visitAtribExp(AtribExp node) { //TODO: implementar +=. -= etc
+    public Void visitAtribExp(AtribExp node) {
         Symbol s = sym((NoIdentificador) node.getId()); // teoricamente sempre vai ser NoIdentificador (se nao fosse teria dado erro antes)
 
         if(!node.getOp().equals("=")) { // ent preciso fazer uma operação
@@ -161,7 +156,7 @@ public class CodeGenVisitor implements Visitor<Void> {
         }
         Symbol s = table.lookup(node.getId().getName());
         // declara variaveis
-//        for(s : s.get)
+
 
         Label l;
         if (s != null) {
@@ -332,7 +327,6 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitBlocoDecl(BlocoDecl node) {
-        // TODO: nao sei se precisa abrir escopo nao...
         int antes = next;
         for(No n : node.getDeclaracoes()) {
             n.accept(this);
@@ -371,7 +365,7 @@ public class CodeGenVisitor implements Visitor<Void> {
 
     @Override
     public Void visitTipo(Tipo node) {
-        return null; //TODO: Eh isso aqui msm ne?
+        return null;
     }
 
     @Override
@@ -382,13 +376,13 @@ public class CodeGenVisitor implements Visitor<Void> {
             System.out.println("que...\n");
         }
 
-        e.emit("LOAD", 1, reg(s), s.getOffset()); //TODO: E esse offset ?
+        e.emit("LOAD", 1, reg(s), s.getOffset());
         return null;
     }
 
     @Override
     public Void visitParamNo(ParamNo node) {
-        return null; // realmente nao faz nada
+        return null; // realmente nao faz nada (ver o visitor de declaração de funcoes)
     }
 
     @Override

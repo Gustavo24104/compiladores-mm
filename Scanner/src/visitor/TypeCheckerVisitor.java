@@ -177,7 +177,7 @@ public class TypeCheckerVisitor implements Visitor<Tipo> {
             for (int i = 0; i < args.size(); i++) {
                 Tipo a = args.get(i);
                 ultimoId = null;
-                if(params.get(i).getTipo().equals("id")) { // aqui tenho q passar um identificador?
+                if(params.get(i).getTipo().equals("id")) {
                     node.getArgs().get(i).accept(this);
                     if(ultimoId == null) {
                         erro(node, "argumento " + (i + 1) + " de '" + id.getName() + "': esperado "
